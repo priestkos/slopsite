@@ -150,7 +150,7 @@
 
             <div class="mascot-wrap">
               <div class="mascot-halo" aria-hidden="true"></div>
-              <img class="mascot" src="assets/slop-mascot.png" alt="SlopOS mascot: a glossy purple blob robot with too many sparkles" width="520" height="520">
+              <img class="mascot" src="assets/slop-mascot.webp" alt="SlopOS mascot: a glossy purple blob robot with too many sparkles" width="520" height="520">
               <span class="sticker sticker--one" aria-hidden="true">AS SEEN ON LINKEDIN</span>
               <span class="sticker sticker--two" aria-hidden="true">100% AI<br>0% IDEA</span>
             </div>
@@ -607,6 +607,31 @@
           <p><strong>Know another visionary?</strong> Share SlopOS and ruin their day too.</p>
           <button class="btn btn--ghost btn--sm" id="referral-btn" type="button">📋 Copy my embarrassing post</button>
           <p class="referral__draft" id="referral-draft" hidden></p>
+          <div class="qr-share">
+            <button class="btn btn--ghost btn--sm" id="qr-toggle" type="button" aria-expanded="false" aria-controls="qr-panel">📱 QR code: inflict this on a friend</button>
+            <div class="qr-panel" id="qr-panel" hidden>
+              <img src="assets/slopos-qr.svg" alt="QR code that opens the SlopOS website" width="156" height="156">
+              <p><strong>Scan to inflict SlopOS on a friend.</strong><br><small>Side effects: popups, Kyle, 47 cookies. No refunds. No real app.</small></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUR SLOP SCORE (IT ONLY GOES UP) -->
+    <section class="section slop-score slop-zone" id="slop-score-section" aria-labelledby="slop-score-title">
+      <div class="container">
+        <div class="slop-score__card">
+          <span class="eyebrow eyebrow--pink">🏆 Your Slop Score</span>
+          <h2 id="slop-score-title">You have absorbed <em class="serif">this much slop.</em></h2>
+          <p class="slop-score__number"><output id="slop-score-value">0</output><small>/ 1000</small></p>
+          <p class="slop-score__grade" id="slop-score-grade">Untouched. The slop is disappointed.</p>
+          <ul class="slop-score__list" id="slop-score-list"></ul>
+          <div class="slop-score__actions">
+            <button class="btn btn--primary btn--sm" id="slop-score-refresh" type="button">🔄 Recalculate (it only goes up)</button>
+            <button class="btn btn--ghost btn--sm" id="slop-score-download" type="button">🖼️ Download my Slop Score</button>
+          </div>
+          <p class="slop-score__fine">Score is 100% accurate-ish. Nothing leaves your browser. The AI just judges you locally.</p>
         </div>
       </div>
     </section>
@@ -644,8 +669,8 @@
           <ul>
             <li><a href="#features">Features</a></li>
             <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#top">Integrations</a></li>
-            <li><a href="#top">Changelog (soon™)</a></li>
+            <li><a href="/integrations">Integrations</a></li>
+            <li><a href="/roadmap">Roadmap &amp; Changelog</a></li>
             <li><a href="#top">Status: vibing</a></li>
           </ul>
         </div>
@@ -654,9 +679,9 @@
           <h3>Company</h3>
           <ul>
             <li><a href="#top">About (we're disrupting)</a></li>
-            <li><a href="#top">Careers (unpaid)</a></li>
+            <li><a href="/careers">Careers (unpaid)</a></li>
             <li><a href="#top">Blog (AI-written)</a></li>
-            <li><a href="#top">Press kit</a></li>
+            <li><a href="/press-kit">Press kit</a></li>
             <li><a href="#top">Kyle's newsletter</a></li>
           </ul>
         </div>
@@ -694,12 +719,17 @@
         <a href="#top">Join (we'll add you anyway)</a>
       </p>
 
+      <div class="footer__honest">
+        <p><strong>Honesty corner:</strong> SlopOS is a parody. This is not a real product. No real data is sent. No emails are sent. Nothing is for sale. The download button draws a picture on your own device.</p>
+        <p class="footer__secret">Psst. Type the opposite of “slop” on your keyboard. Nothing will happen. (Something will happen.)</p>
+      </div>
+
       <div class="footer__bottom">
         <p>© 2026 SlopOS, Inc. All rights reserved-ish.</p>
         <p>
           <a href="#top" data-open-terms>Terms</a>
           <a href="#top">Privacy</a>
-          <a href="#top">Sitemap (it's a mess)</a>
+          <a href="/sitemap">Sitemap (it's a mess)</a>
         </p>
       </div>
     </div>
@@ -710,11 +740,40 @@
   <button class="mute-btn" id="mute-btn" type="button" aria-pressed="false" aria-label="Mute sound" title="Mute sound">🔊</button>
   <span class="cursor-buy" id="cursor-buy" aria-hidden="true">Buy now! 💸</span>
 
-  <!-- THE HONESTY DOCK: CALM, CONTRAST, ENTERPRISE, MORE SLOP -->
+  <!-- THE FAKE AI AGENT CURSOR (HUMAN SUPERVISED*) -->
+  <div class="ai-agent" id="ai-agent" aria-hidden="true">
+    <span class="ai-agent__say" id="ai-agent-say">AI Agent: helping!</span>
+    <span class="ai-agent__pointer">🤖</span>
+    <span class="ai-agent__tag">AI Agent <small>(human supervised*)</small></span>
+  </div>
+
+  <!-- THE LIVE AI COMPUTE BILL (IT NEVER STOPS) -->
+  <div class="ai-bill" id="ai-bill" role="status" aria-label="Fake AI compute bill">
+    <span class="ai-bill__label">🧾 AI compute bill</span>
+    <strong id="ai-bill-amount">$0.00</strong>
+    <small id="ai-bill-note">You are paying for this.</small>
+    <button type="button" class="ai-bill__pay" id="ai-bill-pay">PAY NOW</button>
+  </div>
+
+  <div class="tasteful-badge" id="tasteful-badge" role="status" hidden>✨ <strong>Tasteful Mode</strong> — <span id="tasteful-count">10</span>s of good design remaining</div>
+
+  <!-- THE HONESTY DOCK: CALM, CONTRAST, ENTERPRISE, MOTION, LANGUAGE, MORE SLOP -->
   <div class="slop-dock" id="slop-dock" role="group" aria-label="SlopOS controls">
     <button class="slop-dock__btn" id="calm-toggle" type="button" aria-pressed="false">😌 Calm Mode</button>
     <button class="slop-dock__btn" id="contrast-toggle" type="button" aria-pressed="false">👁️ High Contrast</button>
     <button class="slop-dock__btn" id="enterprise-toggle" type="button" aria-pressed="false">🏢 Enterprise</button>
+    <button class="slop-dock__btn" id="motion-toggle" type="button" aria-pressed="false">🧘 Reduce Motion (real)</button>
+    <label class="slop-dock__lang" for="slop-lang">
+      <span aria-hidden="true">🌍 Bad translation</span>
+      <select id="slop-lang">
+        <option value="en">English (normal-ish)</option>
+        <option value="fr">Français (bad)</option>
+        <option value="de">Deutsch (bad)</option>
+        <option value="es">Español (bad)</option>
+        <option value="ja">日本語 (bad)</option>
+        <option value="ai">AI English (worse)</option>
+      </select>
+    </label>
     <button class="slop-dock__btn slop-dock__btn--go" id="more-slop-btn" type="button">✨ More slop!</button>
   </div>
 

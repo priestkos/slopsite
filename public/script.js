@@ -11,11 +11,15 @@
   let slopContrast = false;
   let slopEnterprise = false;
   let slopLevel = 0;
+  /* OVERDRIVE 4 flags: real reduce-motion switch and the secret tasteful mode. */
+  let slopNoMotion = false;
+  let slopTasteful = false;
   try {
     slopCalm = window.localStorage.getItem("slopos-calm") === "1";
     slopContrast = window.localStorage.getItem("slopos-contrast") === "1";
     slopEnterprise = window.localStorage.getItem("slopos-enterprise") === "1";
     slopLevel = Math.min(5, Math.max(0, Number(window.localStorage.getItem("slopos-slop-level")) || 0));
+    slopNoMotion = window.localStorage.getItem("slopos-no-motion") === "1";
   } catch (err) {
     /* private mode, whatever */
   }
@@ -23,6 +27,7 @@
   docEl.classList.toggle("is-calm", slopCalm);
   docEl.classList.toggle("is-contrast", slopContrast);
   docEl.classList.toggle("is-enterprise", slopEnterprise);
+  docEl.classList.toggle("is-no-motion", slopNoMotion);
   for (let i = 1; i <= slopLevel; i += 1) docEl.classList.add(`slop-${i}`);
 
   /* ------------------------------------------------------------------
@@ -61,7 +66,7 @@
   const burstEmojis = ["✨", "💜", "🚀", "🔥", "🤖", "🍪", "💸", "🧠", "📈", "🦄"];
 
   function burst(x, y, count = 12) {
-    if (reduceMotion || slopCalm) return;
+    if (reduceMotion || slopCalm || slopTasteful || slopNoMotion) return;
     for (let i = 0; i < count; i += 1) {
       const span = document.createElement("span");
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
@@ -494,7 +499,7 @@
   let wheelOpener = null;
 
   function openWheel(opener) {
-    if (!modal || slopCalm) return;
+    if (!modal || slopCalm || slopTasteful) return;
     wheelOpener = opener || null;
     modal.hidden = false;
     updateScrollLock();
@@ -617,7 +622,7 @@
   }
 
   function kyleAutoChat() {
-    if (slopCalm || !chatPanel || !chatLauncher || !chatPanel.hidden) return;
+    if (slopCalm || slopTasteful || !chatPanel || !chatLauncher || !chatPanel.hidden) return;
     openChat();
     setChatIdentity(true);
     const typing = appendKyleTyping();
@@ -673,7 +678,7 @@
   let saleIndex = 0;
   function scheduleSaleToast() {
     window.setTimeout(function showNextSale() {
-      if (!document.hidden && !slopCalm) {
+      if (!document.hidden && !slopCalm && !slopTasteful) {
         showToast(saleLines[saleIndex % saleLines.length], 3600);
         saleIndex += 1;
       }
@@ -691,7 +696,7 @@
     document.addEventListener(
       "pointermove",
       (event) => {
-        if (slopCalm) return;
+        if (slopCalm || slopTasteful || slopNoMotion) return;
         const now = performance.now();
         if (now - lastTrail < 70) return;
         lastTrail = now;
@@ -736,7 +741,7 @@
 
   /* Fake loading screen, first visit per session */
   const preloader = $("#preloader");
-  if (preloader && !reduceMotion && !slopCalm) {
+  if (preloader && !reduceMotion && !slopCalm && !slopNoMotion) {
     let loaderSeen = false;
     try {
       loaderSeen = window.sessionStorage.getItem("slopos-loader-seen") === "1";
@@ -861,7 +866,7 @@
 
   /* "Wait! Before you go!" popup: opens on top of the wheel popup */
   function openLeave() {
-    if (!leaveModal || slopCalm || !leaveModal.hidden) return;
+    if (!leaveModal || slopCalm || slopTasteful || !leaveModal.hidden) return;
     leaveModal.hidden = false;
     try {
       window.sessionStorage.setItem("slopos-leave-seen", "1");
@@ -900,7 +905,7 @@
   /* "Are you still there?" after 30 seconds of no input */
   function armIdleTimer() {
     window.clearTimeout(idleTimer);
-    if (slopCalm || idleShown || !idleModal) return;
+    if (slopCalm || slopTasteful || idleShown || !idleModal) return;
     idleTimer = window.setTimeout(() => {
       let seen = false;
       try {
@@ -935,7 +940,7 @@
 
   /* "Buy now!" label that chases the cursor */
   const cursorBuy = $("#cursor-buy");
-  if (cursorBuy && !reduceMotion && window.matchMedia("(pointer: fine)").matches) {
+  if (cursorBuy && !reduceMotion && !slopNoMotion && window.matchMedia("(pointer: fine)").matches) {
     let buyX = -200;
     let buyY = -200;
     let targetX = -200;
@@ -990,7 +995,7 @@
   }
 
   function playJingle() {
-    if (soundMuted || slopCalm) return;
+    if (soundMuted || slopCalm || slopTasteful) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     try {
@@ -1059,7 +1064,7 @@
     if (!chatNudge) return;
     window.clearTimeout(chatNudgeTimer);
     chatNudgeTimer = window.setTimeout(() => {
-      if (chatPanel && chatPanel.hidden && !slopCalm) {
+      if (chatPanel && chatPanel.hidden && !slopCalm && !slopTasteful) {
         chatNudge.hidden = false;
         chatNudgeTimer = window.setTimeout(() => {
           chatNudge.hidden = true;
@@ -1077,7 +1082,7 @@
 
   /* Exit intent: move the mouse out the top and the wheel comes back */
   function handleExitIntent(event) {
-    if (slopCalm) return;
+    if (slopCalm || slopTasteful) return;
     if (event.relatedTarget) return;
     if (typeof event.clientY === "number" && event.clientY > 0) return;
     const now = Date.now();
@@ -1101,7 +1106,7 @@
       bannerArmed = true;
     }
     const maybeShowBanner = () => {
-      if (slopCalm || !bannerArmed || window.scrollY < 140) return;
+      if (slopCalm || slopTasteful || !bannerArmed || window.scrollY < 140) return;
       bannerArmed = false;
       scrollBanner.hidden = false;
       try {
@@ -1236,7 +1241,7 @@
   ];
   let visitorChatIndex = 0;
   window.setInterval(() => {
-    if (slopCalm || !chatPanel || chatPanel.hidden || !chatMessages) return;
+    if (slopCalm || slopTasteful || !chatPanel || chatPanel.hidden || !chatMessages) return;
     const msg = document.createElement("p");
     msg.className = "chat-msg chat-msg--bot chat-msg--visitor";
     msg.textContent = visitorChatLines[visitorChatIndex % visitorChatLines.length];
@@ -1323,6 +1328,11 @@
     if (enterpriseToggle) {
       enterpriseToggle.setAttribute("aria-pressed", String(slopEnterprise));
       enterpriseToggle.textContent = slopEnterprise ? "🏢 Enterprise: ON" : "🏢 Enterprise";
+    }
+    const motionToggleEl = $("#motion-toggle");
+    if (motionToggleEl) {
+      motionToggleEl.setAttribute("aria-pressed", String(slopNoMotion));
+      motionToggleEl.textContent = slopNoMotion ? "🧘 Reduce Motion: ON (for real)" : "🧘 Reduce Motion (real)";
     }
     if (moreSlopBtn) moreSlopBtn.textContent = `✨ More slop! (${slopLevel}/5)`;
     if (enterpriseBanner) enterpriseBanner.hidden = !slopEnterprise;
@@ -1772,7 +1782,7 @@
 
   if (generatedSlop && slopMaker) {
     const spawnSlop = () => {
-      if (slopCalm || slopMaking || slopSpawned >= 12) return;
+      if (slopCalm || slopTasteful || slopMaking || slopSpawned >= 12) return;
       slopMaking = true;
       slopMakerText.textContent = "The AI is making more sections…";
       slopMaker.hidden = false;
@@ -1834,6 +1844,567 @@
       first.focus();
     }
   });
+
+  /* ------------------------------------------------------------------
+     OVERDRIVE 4: the second suggestion list (all ten, still no refunds)
+     ------------------------------------------------------------------ */
+
+  /* ---------- 1. The secret "Tasteful Mode" (type: tasteful) ---------- */
+
+  const tastefulBadge = $("#tasteful-badge");
+  const tastefulCount = $("#tasteful-count");
+  const TASTEFUL_SECONDS = 10;
+  let tastefulTimer = 0;
+  let tastefulTick = 0;
+  let tastefulBuffer = "";
+
+  function closeEverythingForTasteful() {
+    if (modal && !modal.hidden) closeWheel();
+    if (leaveModal && !leaveModal.hidden) closeLeave();
+    if (idleModal && !idleModal.hidden) {
+      idleModal.hidden = true;
+      updateScrollLock();
+    }
+    if (termsModal && !termsModal.hidden) {
+      termsModal.hidden = true;
+      updateScrollLock();
+    }
+    if (consentModal && !consentModal.hidden) {
+      consentModal.hidden = true;
+      updateScrollLock();
+    }
+    if (scrollBanner) scrollBanner.hidden = true;
+    if (chatNudge) chatNudge.hidden = true;
+    if (chatPanel && !chatPanel.hidden) closeChat(false);
+    if (preloader) preloader.hidden = true;
+    hideAgent();
+  }
+
+  function endTasteful() {
+    if (!slopTasteful) return;
+    slopTasteful = false;
+    docEl.classList.remove("is-tasteful");
+    if (tastefulBadge) tastefulBadge.hidden = true;
+    window.clearInterval(tastefulTimer);
+    showToast("Tasteful mode expired. The slop is back, and it brought friends. 💜");
+    burst(window.innerWidth / 2, window.innerHeight / 2, 20);
+    playJingle();
+  }
+
+  function startTasteful() {
+    if (slopTasteful) return;
+    slopTasteful = true;
+    docEl.classList.add("is-tasteful");
+    closeEverythingForTasteful();
+    window.clearInterval(tastefulTimer);
+    tastefulTick = TASTEFUL_SECONDS;
+    if (tastefulCount) tastefulCount.textContent = String(tastefulTick);
+    if (tastefulBadge) tastefulBadge.hidden = false;
+    tastefulTimer = window.setInterval(() => {
+      tastefulTick -= 1;
+      if (tastefulCount) tastefulCount.textContent = String(Math.max(0, tastefulTick));
+      if (tastefulTick <= 0) endTasteful();
+    }, 1000);
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (typeof event.key !== "string" || event.key.length !== 1) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+    tastefulBuffer = (tastefulBuffer + event.key.toLowerCase()).slice(-12);
+    if (tastefulBuffer.endsWith("tasteful") && !slopTasteful) {
+      tastefulBuffer = "";
+      startTasteful();
+    }
+  });
+
+  /* ---------- 2. The Slop Score + a shareable picture ---------- */
+
+  const scoreValueEl = $("#slop-score-value");
+  const scoreGradeEl = $("#slop-score-grade");
+  const scoreListEl = $("#slop-score-list");
+  const scoreRefreshBtn = $("#slop-score-refresh");
+  const scoreDownloadBtn = $("#slop-score-download");
+  const slopRunStart = Date.now();
+  const slopStats = {
+    clicks: 0,
+    scrollMax: 0,
+    time: 0,
+    popups: 0,
+    moreSlop: 0,
+    generated: 0,
+    signups: 0,
+    wheelSpins: 0,
+    sections: 0,
+  };
+  let scoreFrame = 0;
+
+  function computeSlopScore() {
+    slopStats.time = Math.floor((Date.now() - slopRunStart) / 1000);
+    slopStats.sections = slopSpawned;
+    const parts = [
+      ["Scroll depth", `${slopStats.scrollMax}%`, Math.min(200, slopStats.scrollMax * 2)],
+      ["Clicks", String(slopStats.clicks), Math.min(200, slopStats.clicks * 5)],
+      ["Time wasted", `${slopStats.time}s`, Math.min(100, Math.floor(slopStats.time / 2))],
+      ["Popups closed or survived", String(slopStats.popups), Math.min(160, slopStats.popups * 40)],
+      ["More slop pressed", String(slopStats.moreSlop), Math.min(100, slopStats.moreSlop * 20)],
+      ["Slop pitches generated", String(slopStats.generated), Math.min(100, slopStats.generated * 25)],
+      ["Signup attempts", String(slopStats.signups), Math.min(60, slopStats.signups * 15)],
+      ["Wheel spins", String(slopStats.wheelSpins), Math.min(50, slopStats.wheelSpins * 25)],
+      ["AI sections generated", String(slopStats.sections), Math.min(30, slopStats.sections * 5)],
+    ];
+    const total = Math.min(1000, parts.reduce((sum, part) => sum + part[2], 0));
+    return { total, parts };
+  }
+
+  function slopGrade(total) {
+    if (total >= 1000) return "MAXIMUM SLOP. You are the reason the AI has a job.";
+    if (total >= 900) return "Certified Slop Lord. Your dashboard has 47 tabs.";
+    if (total >= 600) return "Slop-pilled. Kyle is drafting your emails.";
+    if (total >= 300) return "Curious. You touched the slop. It touched back.";
+    if (total >= 100) return "Warming up. The popups can smell fear.";
+    return "Untouched. The slop is disappointed.";
+  }
+
+  function renderSlopScore() {
+    const { total, parts } = computeSlopScore();
+    if (scoreValueEl) scoreValueEl.textContent = String(total);
+    if (scoreGradeEl) scoreGradeEl.textContent = `Grade: ${slopGrade(total)}`;
+    if (scoreListEl) {
+      const frag = document.createDocumentFragment();
+      parts.forEach(([label, value, pts]) => {
+        const li = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = label;
+        const val = document.createElement("b");
+        val.textContent = `${value} (+${pts})`;
+        li.append(name, val);
+        frag.appendChild(li);
+      });
+      scoreListEl.replaceChildren(frag);
+    }
+    return total;
+  }
+
+  function queueScoreRender() {
+    if (scoreFrame) return;
+    scoreFrame = window.requestAnimationFrame(() => {
+      scoreFrame = 0;
+      renderSlopScore();
+    });
+  }
+
+  document.addEventListener("pointerdown", () => {
+    slopStats.clicks += 1;
+    queueScoreRender();
+  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      const depth = Math.min(100, Math.round(((window.scrollY + window.innerHeight) / Math.max(1, docEl.scrollHeight)) * 100));
+      if (depth > slopStats.scrollMax) {
+        slopStats.scrollMax = depth;
+        queueScoreRender();
+      }
+    },
+    { passive: true }
+  );
+  $$("[data-modal-close], [data-leave-close], [data-idle-close], [data-consent-close], [data-cookie-accept], [data-terms-close]").forEach((el) => {
+    el.addEventListener("click", () => {
+      slopStats.popups += 1;
+      queueScoreRender();
+    });
+  });
+  if (moreSlopBtn) {
+    moreSlopBtn.addEventListener("click", () => {
+      slopStats.moreSlop += 1;
+      queueScoreRender();
+    });
+  }
+  if (slopGenerate) {
+    slopGenerate.addEventListener("click", () => {
+      slopStats.generated += 1;
+      queueScoreRender();
+    });
+  }
+  if (signupForm) {
+    signupForm.addEventListener("submit", () => {
+      slopStats.signups += 1;
+      queueScoreRender();
+    });
+  }
+  if (wheelSpinBtn) {
+    wheelSpinBtn.addEventListener("click", () => {
+      slopStats.wheelSpins += 1;
+      queueScoreRender();
+    });
+  }
+  window.setInterval(() => {
+    if (!document.hidden) queueScoreRender();
+  }, 1000);
+  renderSlopScore();
+
+  function buildScoreCanvas() {
+    const { total, parts } = computeSlopScore();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1000;
+    canvas.height = 700;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#ffe14d";
+    ctx.fillRect(0, 0, 1000, 700);
+    for (let i = -700; i < 1000; i += 56) {
+      ctx.fillStyle = "rgba(255, 46, 166, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + 28, 0);
+      ctx.lineTo(i + 728, 700);
+      ctx.lineTo(i + 700, 700);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.translate(500, 360);
+    ctx.rotate(-0.025);
+    ctx.fillStyle = "#160b2e";
+    ctx.fillRect(-428, -300, 880, 620);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-440, -312, 880, 620);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#160b2e";
+    ctx.strokeRect(-440, -312, 880, 620);
+    ctx.fillStyle = "#ff2ea6";
+    ctx.fillRect(-440, -312, 880, 74);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 38px Impact, Arial Black, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("MY SLOP SCORE", 0, -260);
+    ctx.fillStyle = "#6d28d9";
+    ctx.font = "900 190px Impact, Arial Black, sans-serif";
+    ctx.fillText(String(total), 0, -80);
+    ctx.fillStyle = "#160b2e";
+    ctx.font = "bold 21px Arial, sans-serif";
+    ctx.fillText(slopGrade(total).slice(0, 64), 0, -36);
+    ctx.textAlign = "left";
+    ctx.font = "bold 21px Arial, sans-serif";
+    let y = 4;
+    parts.slice(0, 7).forEach(([label, value, pts], i) => {
+      ctx.fillStyle = i % 2 ? "#6d28d9" : "#160b2e";
+      ctx.fillText(`${label}: ${value} (+${pts})`, -390, y);
+      y += 33;
+    });
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#160b2e";
+    ctx.font = "bold 20px Arial, sans-serif";
+    ctx.fillText("SlopOS — the all-in-one AI-powered synergy platform (parody)", 0, 268);
+    ctx.font = "16px Arial, sans-serif";
+    ctx.fillStyle = "#4c1d95";
+    ctx.fillText("slopos-5jaa6p.freebuff.site · No real data was sent. Only vibes.", 0, 294);
+    ctx.restore();
+    return canvas;
+  }
+
+  if (scoreDownloadBtn) {
+    scoreDownloadBtn.addEventListener("click", () => {
+      const canvas = buildScoreCanvas();
+      if (!canvas) {
+        showToast("Your browser cannot draw the picture. The AI is blaming you. 🖼️");
+        return;
+      }
+      const finish = (url, revoke) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "my-slop-score.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        if (revoke) window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        burstFromElement(scoreDownloadBtn, 14);
+        showToast("Slop Score picture downloaded. Post it. Tag nobody. 🖼️");
+      };
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) finish(URL.createObjectURL(blob), true);
+            else finish(canvas.toDataURL("image/png"), false);
+          }, "image/png");
+        } else {
+          finish(canvas.toDataURL("image/png"), false);
+        }
+      } catch (err) {
+        showToast("The picture failed to save. The AI says it is a feature. 🖼️");
+      }
+    });
+  }
+
+  if (scoreRefreshBtn) {
+    scoreRefreshBtn.addEventListener("click", () => {
+      const total = renderSlopScore();
+      burstFromElement(scoreRefreshBtn, 10);
+      showToast(`Recalculated: ${total}. The score only goes up. 📈`);
+    });
+  }
+
+  /* ---------- 3. The fake AI agent cursor ---------- */
+
+  const agentEl = $("#ai-agent");
+  const agentSayEl = $("#ai-agent-say");
+  const agentSaids = [
+    "AI Agent: helping!",
+    "AI Agent: clicking things for you",
+    "AI Agent: human supervised*",
+    "AI Agent: found a CTA!",
+    "AI Agent: please do not rate me",
+  ];
+  let agentTimer = 0;
+  let agentMoves = 0;
+
+  function hideAgent() {
+    if (agentEl) agentEl.classList.remove("is-on");
+  }
+
+  function agentCanRun() {
+    return Boolean(agentEl) && !reduceMotion && !slopCalm && !slopTasteful && !slopNoMotion && window.matchMedia("(pointer: fine)").matches && !document.hidden && window.innerWidth > 760;
+  }
+
+  function scheduleAgent(delay) {
+    window.clearTimeout(agentTimer);
+    agentTimer = window.setTimeout(agentStep, typeof delay === "number" ? delay : 1800 + Math.random() * 1600);
+  }
+
+  function agentStep() {
+    if (!agentCanRun()) {
+      hideAgent();
+      scheduleAgent(1500);
+      return;
+    }
+    const openModal = [modal, leaveModal, consentModal, idleModal, termsModal].some((m) => m && !m.hidden);
+    if (openModal) {
+      hideAgent();
+      scheduleAgent(1200);
+      return;
+    }
+    agentMoves += 1;
+    const padX = 70;
+    const minY = 150;
+    const maxY = Math.max(minY + 40, window.innerHeight - 170);
+    const agentX = padX + Math.random() * Math.max(80, window.innerWidth - padX * 2);
+    const agentY = minY + Math.random() * (maxY - minY);
+    agentEl.classList.add("is-on");
+    agentEl.style.left = `${Math.round(agentX)}px`;
+    agentEl.style.top = `${Math.round(agentY)}px`;
+    if (agentSayEl) agentSayEl.textContent = agentSaids[agentMoves % agentSaids.length];
+
+    /* Every third stop, the agent "helps" by clicking a synergy button. */
+    if (agentMoves % 3 === 0 && !slopCalm && !slopTasteful) {
+      const targets = $$("[data-synergy]").filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.top > 0 && rect.top < window.innerHeight - 40;
+      });
+      if (targets.length) {
+        const target = targets[Math.floor(Math.random() * targets.length)];
+        agentEl.classList.add("is-clicking");
+        window.setTimeout(() => {
+          if (agentEl) agentEl.classList.remove("is-clicking");
+          if (!agentCanRun()) return;
+          const rect = target.getBoundingClientRect();
+          agentEl.style.left = `${Math.round(rect.left + rect.width / 2)}px`;
+          agentEl.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+          target.click();
+        }, 420);
+      }
+    }
+    scheduleAgent();
+  }
+  scheduleAgent(2200);
+
+  /* ---------- 4. The live AI compute bill ---------- */
+
+  const billAmount = $("#ai-bill-amount");
+  const billNote = $("#ai-bill-note");
+  const billPay = $("#ai-bill-pay");
+  const billNotes = [
+    "You are paying for this.",
+    "Your card is on file (it is not).",
+    "Tokens used: many. Value: unclear.",
+    "Billed to: your patience.",
+    "This sentence costs $0.04.",
+  ];
+  let billCents = 0;
+  let billTicks = 0;
+  window.setInterval(() => {
+    if (document.hidden || slopCalm || slopTasteful) return;
+    billTicks += 1;
+    billCents += 1 + Math.floor(Math.random() * 3);
+    if (billAmount) billAmount.textContent = `$${(billCents / 100).toFixed(2)}`;
+    if (billNote && billTicks % 7 === 0) billNote.textContent = billNotes[Math.floor(billTicks / 7) % billNotes.length];
+  }, 650);
+  if (billPay) {
+    billPay.addEventListener("click", () => {
+      burstFromElement(billPay, 10);
+      showToast("Payment failed. So did the product. Please try again forever. 💳");
+    });
+  }
+
+  /* ---------- 5. The bad translation menu ---------- */
+
+  const langSelect = $("#slop-lang");
+  const langNames = {
+    en: "English",
+    fr: "Français (bad)",
+    de: "Deutsch (bad)",
+    es: "Español (bad)",
+    ja: "日本語 (bad)",
+    ai: "AI English (worse)",
+  };
+  const langDicts = {
+    fr: {
+      "wall of love": "mur d'amour", "press kit": "dossier de presse", "we're": "nous sommes", "all-in-one": "tout-en-un", "most popular": "le plus populaire", "sitemap": "plan du site", "changelog": "journal des modifications", features: "fonctionnalités", pricing: "tarifs", free: "gratuit", started: "démarré", start: "commencez", get: "obtenez", your: "votre", workflow: "flux de travail", more: "plus", synergized: "synergisé", confusing: "confusionnant", everything: "tout", need: "besoin", things: "choses", "don't": "n'avez pas", sign: "inscrivez", in: "dans", trusted: "approuvé", teams: "équipes", that: "qui", exist: "existent", stop: "arrêtez", working: "travailler", hard: "fort", slopping: "slopper", smart: "intelligent", pick: "choisissez", plan: "forfait", any: "n'importe quel", questions: "questions", answers: "réponses", add: "ajoutez", review: "avis", stars: "étoiles", spin: "tournez", the: "le", wheel: "roue", terms: "conditions", service: "service", privacy: "confidentialité", cookies: "cookies", cookie: "cookie", yes: "oui", no: "non", ai: "IA", powered: "propulsé", platform: "plateforme", love: "amour", soon: "bientôt", careers: "carrières", unpaid: "non rémunéré", blog: "blog", about: "à propos", disrupting: "en train de disrupter", settings: "paramètres", slop: "slop",
+    },
+    de: {
+      "wall of love": "wand der liebe", "press kit": "pressemappe", "we're": "wir sind", "all-in-one": "alles-in-einem", "most popular": "am beliebtesten", features: "funktionen", pricing: "preise", free: "kostenlos", started: "gestartet", start: "starte", get: "hole", your: "dein", workflow: "arbeitsablauf", more: "mehr", everything: "alles", need: "brauchen", things: "dinge", "don't": "nicht", sign: "melde", in: "dich an", trusted: "vertraut", teams: "teams", that: "die", exist: "existieren", stop: "hör auf", working: "arbeiten", hard: "hart", slopping: "schlonzen", smart: "schlau", pick: "wähle", plan: "tarif", any: "irgendeinen", questions: "fragen", answers: "antworten", add: "füge hinzu", review: "bewertung", stars: "sterne", spin: "dreh", the: "das", wheel: "rad", terms: "bedingungen", service: "dienst", privacy: "datenschutz", cookie: "keks", cookies: "kekse", yes: "ja", no: "nein", ai: "KI", powered: "betrieben", platform: "plattform", love: "liebe", soon: "bald", changelog: "änderungsprotokoll", sitemap: "seitenplan", careers: "karriere", unpaid: "unbezahlt", blog: "blog", about: "über uns", disrupting: "störung", settings: "einstellungen", slop: "schlonz",
+    },
+    es: {
+      "wall of love": "muro de amor", "press kit": "kit de prensa", "we're": "estamos", "all-in-one": "todo-en-uno", "most popular": "más popular", features: "funciones", pricing: "precios", free: "gratis", started: "empezado", start: "empieza", get: "obtén", your: "tu", workflow: "flujo de trabajo", more: "más", everything: "todo", need: "necesitas", things: "cosas", "don't": "no", sign: "regístrate", in: "en", trusted: "confiado", teams: "equipos", that: "que", exist: "existen", stop: "para", working: "trabajar", hard: "duro", slopping: "sloppear", smart: "inteligente", pick: "elige", plan: "plan", any: "cualquiera", questions: "preguntas", answers: "respuestas", add: "añade", review: "reseña", stars: "estrellas", spin: "gira", the: "el", wheel: "rueda", terms: "términos", service: "servicio", privacy: "privacidad", cookie: "galleta", cookies: "galletas", yes: "sí", no: "no", ai: "IA", powered: "potenciado", platform: "plataforma", love: "amor", soon: "pronto", changelog: "registro de cambios", sitemap: "mapa del sitio", careers: "empleo", unpaid: "no pagado", blog: "blog", about: "acerca de", disrupting: "disrumpiendo", settings: "ajustes", slop: "slop",
+    },
+    ja: {
+      "wall of love": "愛の壁", "press kit": "プレスキット", "we're": "私たちは", "all-in-one": "オールインワン", "most popular": "一番人気", features: "機能", pricing: "料金", free: "無料", started: "開始", start: "スタート", get: "取得", your: "あなたの", workflow: "ワークフロー", more: "もっと", everything: "すべて", need: "必要", things: "もの", "don't": "しないで", sign: "サイン", in: "イン", trusted: "信頼", teams: "チーム", that: "それ", exist: "存在する", stop: "やめて", working: "働く", hard: "一生懸命", slopping: "スロップ", smart: "スマート", pick: "選ぶ", plan: "プラン", any: "どれでも", questions: "質問", answers: "答え", add: "追加", review: "レビュー", stars: "星", spin: "回す", the: "その", wheel: "ホイール", terms: "規約", service: "サービス", privacy: "プライバシー", cookie: "クッキー", cookies: "クッキー", yes: "はい", no: "いいえ", ai: "AI", powered: "搭載", platform: "プラットフォーム", love: "愛", soon: "近日", changelog: "変更履歴", sitemap: "サイトマップ", careers: "採用", unpaid: "無給", blog: "ブログ", about: "概要", disrupting: "破壊中", settings: "設定", slop: "スロップ",
+    },
+  };
+  const aiWorseDict = {
+    the: "the aforementioned",
+    and: "and/or",
+    is: "is basically",
+    are: "are synergistically",
+    we: "we (the AI)",
+    you: "you (the end user)",
+    free: "free*",
+    fast: "frictionless",
+    pricing: "monetization",
+    features: "capabilities",
+    plan: "journey",
+    anything: "any thing",
+    everything: "everything™",
+    help: "unlock value",
+    start: "ideate",
+    get: "leverage",
+    more: "hyper-more",
+    ai: "AI-powered AI",
+    love: "synergy",
+  };
+  const translatedNodes = new Map();
+
+  function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function buildLangRegex(dict) {
+    const keys = Object.keys(dict).sort((a, b) => b.length - a.length);
+    return new RegExp(`\\b(${keys.map(escapeRegExp).join("|")})\\b`, "gi");
+  }
+
+  const langRegexes = {};
+  Object.keys(langDicts).forEach((k) => {
+    langRegexes[k] = buildLangRegex(langDicts[k]);
+  });
+  const aiRegex = buildLangRegex(aiWorseDict);
+
+  function applyCase(original, replacement) {
+    if (original.length > 1 && original === original.toUpperCase()) return replacement.toUpperCase();
+    if (original[0] === original[0].toUpperCase()) return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+    return replacement;
+  }
+
+  function translateText(text, lang) {
+    if (lang === "ai") {
+      let out = text.replace(aiRegex, (m) => {
+        const hit = aiWorseDict[m.toLowerCase()];
+        return hit ? applyCase(m, hit) : m;
+      });
+      if (out.trim().length > 34 && !out.includes("circle back")) out += " (circle back)";
+      return out;
+    }
+    const dict = langDicts[lang];
+    if (!dict) return text;
+    return text.replace(langRegexes[lang], (m) => {
+      const hit = dict[m.toLowerCase()];
+      return hit ? applyCase(m, hit) : m;
+    });
+  }
+
+  const langSkipSelector =
+    "#slop-dock, .chat-widget, .slop-modal, #ai-agent, #ai-bill, .tasteful-badge, .site-toast, #toast-stack, script, style, noscript, select, textarea, #sale-countdown, #visitor-count, #ai-bill-amount, #slop-maker-text, #slop-maker, #generated-slop, #slop-tokens, #slop-score, #slop-output, .price__amount, .price__period, #billing-note, #slot-output, #testimonial-pool, #signup-msg, #referral-draft, #synergy-score, #thinking-time, #terms-scroll, #wheel-result, #ai-agent-say, [data-no-translate]";
+
+  function translatePage(lang) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const parent = node.parentElement;
+      if (!parent) return;
+      if (parent.closest(langSkipSelector)) return;
+      if (!node.nodeValue || !node.nodeValue.trim()) return;
+      if (!translatedNodes.has(node)) translatedNodes.set(node, node.nodeValue);
+      const original = translatedNodes.get(node);
+      node.nodeValue = lang === "en" ? original : translateText(original, lang);
+    });
+  }
+
+  function setLanguage(lang) {
+    translatePage(lang);
+    docEl.lang = lang === "ja" ? "ja" : lang === "fr" ? "fr" : lang === "de" ? "de" : lang === "es" ? "es" : "en";
+    if (lang === "en") showToast("Back to English. It was not much better. 🌍");
+    else showToast(`Language set to ${langNames[lang]}. The AI did its best. (It did not.) 🌍`);
+  }
+
+  if (langSelect) {
+    langSelect.addEventListener("change", () => setLanguage(langSelect.value));
+  }
+
+  /* ---------- 9. A real reduce-motion switch ---------- */
+
+  const motionToggle = $("#motion-toggle");
+
+  function setNoMotion(on, announce) {
+    slopNoMotion = on;
+    docEl.classList.toggle("is-no-motion", on);
+    saveSlopFlag("slopos-no-motion", on);
+    if (on) {
+      hideAgent();
+      if (cursorBuy) cursorBuy.classList.remove("is-on");
+    }
+    syncDock();
+    if (announce) {
+      showToast(
+        on
+          ? "Reduce Motion ON, for real. Animations, trails and the agent cursor are off. This switch actually works. 🧘"
+          : "Reduce Motion off. The sparkles are back. Sorry about your inner ear. ✨"
+      );
+    }
+  }
+
+  if (motionToggle) {
+    motionToggle.addEventListener("click", () => setNoMotion(!slopNoMotion, true));
+  }
+
+  /* ---------- 10. The QR code: inflict SlopOS on a friend ---------- */
+
+  const qrToggle = $("#qr-toggle");
+  const qrPanel = $("#qr-panel");
+  if (qrToggle && qrPanel) {
+    qrToggle.addEventListener("click", () => {
+      const nextOpen = qrPanel.hidden;
+      qrPanel.hidden = !nextOpen;
+      qrToggle.setAttribute("aria-expanded", String(nextOpen));
+      qrToggle.textContent = nextOpen ? "📱 Hide the QR code" : "📱 QR code: inflict this on a friend";
+      if (nextOpen) {
+        burstFromElement(qrToggle, 10);
+        showToast("QR code ready. Point a phone at it and ruin a friendship. 📱");
+        qrPanel.scrollIntoView({ block: "nearest", behavior: reduceMotion || slopNoMotion ? "auto" : "smooth" });
+      }
+    });
+  }
 
   /* Paint the dock and stored slop level */
   applySlopLevel();

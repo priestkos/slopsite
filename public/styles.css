@@ -5860,3 +5860,952 @@ html.is-contrast .chat-roast {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   OVERDRIVE 4: the second list (tasteful mode, agent cursor, bill, QR, score)
+   ========================================================================== */
+
+:root {
+  --font-mono: "Courier New", ui-monospace, monospace;
+}
+
+/* ---------- The live AI compute bill ---------- */
+
+.ai-bill {
+  position: fixed;
+  top: 38%;
+  right: 10px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  width: 158px;
+  padding: 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 10px 3px 10px 3px;
+  background: #062e1c;
+  color: #b6ff5c;
+  box-shadow: 3px 4px 0 var(--pink), 6px 8px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.3;
+  rotate: 1.5deg;
+  animation: slop-bob 3.4s ease-in-out infinite alternate;
+}
+
+.ai-bill__label {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ai-bill strong {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: var(--lime);
+  text-shadow: 0 0 8px rgba(198, 255, 0, 0.6);
+}
+
+.ai-bill small {
+  font-size: 0.58rem;
+  color: #8fe3b0;
+  text-align: right;
+}
+
+.ai-bill__pay {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-comic);
+  font-size: 0.62rem;
+  font-weight: 700;
+  box-shadow: 1px 2px 0 var(--ink);
+}
+
+.ai-bill__pay:hover {
+  background: var(--pink);
+  color: #fff;
+}
+
+/* ---------- The fake AI agent cursor ---------- */
+
+.ai-agent {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  z-index: 96;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: left 1.25s cubic-bezier(0.22, 0.9, 0.3, 1.1), top 1.25s cubic-bezier(0.22, 0.9, 0.3, 1.1), opacity 0.3s ease;
+}
+
+.ai-agent.is-on {
+  opacity: 1;
+}
+
+.ai-agent__pointer {
+  display: block;
+  font-size: 1.7rem;
+  line-height: 1;
+  filter: drop-shadow(2px 3px 0 rgba(22, 11, 46, 0.55));
+  animation: slop-wiggle 0.5s ease-in-out infinite alternate;
+}
+
+.ai-agent.is-clicking .ai-agent__pointer {
+  scale: 1.35;
+}
+
+.ai-agent__tag {
+  margin-top: 22px;
+  padding: 3px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--font-comic);
+  font-size: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--pink);
+  rotate: 2deg;
+}
+
+.ai-agent__tag small {
+  font-size: 0.55rem;
+  color: #fff;
+  opacity: 0.85;
+}
+
+.ai-agent__say {
+  position: absolute;
+  top: -22px;
+  left: 24px;
+  padding: 2px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 10px 10px 2px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-comic);
+  font-size: 0.58rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--pink);
+  rotate: -2deg;
+}
+
+/* ---------- Tasteful Mode badge ---------- */
+
+.tasteful-badge {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 320;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 2px solid #111827;
+  border-radius: 999px;
+  background: #111827;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Slop Score section ---------- */
+
+.slop-score {
+  background: repeating-linear-gradient(45deg, #d8fffb 0 24px, #fff 24px 48px);
+  border-top: 8px double var(--ink);
+}
+
+.slop-score__card {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 26px 28px;
+  border: 4px solid var(--ink);
+  border-radius: 26px 8px 26px 8px;
+  background: #fff;
+  box-shadow: 10px 10px 0 var(--pink), 14px 14px 0 var(--ink);
+  rotate: -0.5deg;
+  text-align: center;
+}
+
+.slop-score__card h2 {
+  margin: 8px 0 4px;
+  font-family: var(--font-shade);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-shadow: 2px 2px 0 var(--yellow), 4px 4px 0 var(--pink), 6px 6px 0 var(--cyan);
+}
+
+.slop-score__card h2 em.serif {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.slop-score__number {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 12vw, 6rem);
+  line-height: 1;
+  color: var(--purple);
+  text-shadow: 4px 4px 0 var(--lime), 7px 7px 0 var(--ink);
+}
+
+.slop-score__number small {
+  font-family: var(--font-comic);
+  font-size: 1rem;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.slop-score__grade {
+  margin: 6px 0 12px;
+  font-family: var(--font-comic);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.slop-score__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 3px dashed var(--ink);
+  border-radius: 14px;
+  background: #fffef5;
+  list-style: none;
+  text-align: left;
+  font-size: 0.82rem;
+}
+
+.slop-score__list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 2px dotted rgba(22, 11, 46, 0.2);
+}
+
+.slop-score__list b {
+  font-family: var(--font-comic);
+  white-space: nowrap;
+  color: var(--purple-2);
+}
+
+.slop-score__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.slop-score__fine {
+  margin: 12px 0 0;
+  color: #4a3968;
+  font-family: var(--font-comic);
+  font-size: 0.72rem;
+}
+
+/* ---------- QR share ---------- */
+
+.qr-share {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.qr-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 520px;
+  padding: 14px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 16px 5px 16px 5px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 5px 6px 0 var(--ink);
+  rotate: -1deg;
+  text-align: left;
+}
+
+.qr-panel[hidden] {
+  display: none;
+}
+
+.qr-panel img {
+  width: 156px;
+  height: 156px;
+  padding: 8px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.qr-panel p {
+  margin: 0;
+  max-width: 230px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+/* ---------- Dock extras ---------- */
+
+.slop-dock__lang {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 190px;
+  color: var(--ink);
+  font-family: var(--font-comic);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.slop-dock__lang select {
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 8px 3px 8px 3px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-comic);
+  font-size: 0.68rem;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 var(--ink);
+}
+
+/* ---------- Honest footer ---------- */
+
+.footer__honest {
+  max-width: 760px;
+  margin: 22px auto 8px;
+  padding: 14px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 16px 4px 16px 4px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+  text-align: center;
+  font-size: 0.84rem;
+}
+
+.footer__honest p {
+  margin: 0 0 6px;
+}
+
+.footer__honest p:last-child {
+  margin-bottom: 0;
+}
+
+.footer__secret {
+  color: var(--purple-2);
+  font-family: var(--font-comic);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ---------- Calm, contrast and reduce-motion for the new junk ---------- */
+
+html.is-calm .ai-agent,
+html.is-calm .ai-bill,
+html.is-tasteful .ai-agent,
+html.is-tasteful .ai-bill,
+html.is-no-motion .ai-agent,
+html.is-no-motion .cursor-buy {
+  display: none !important;
+}
+
+html.is-no-motion *,
+html.is-no-motion *::before,
+html.is-no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html.is-contrast .ai-bill {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+}
+
+html.is-contrast .ai-bill * {
+  color: #000 !important;
+  text-shadow: none !important;
+}
+
+html.is-contrast .ai-bill__pay {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+html.is-contrast .ai-agent__say,
+html.is-contrast .ai-agent__tag {
+  background: #000 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+html.is-contrast .ai-agent__tag *,
+html.is-contrast .ai-agent__say {
+  color: #fff !important;
+}
+
+html.is-contrast .tasteful-badge {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+html.is-contrast :is(.qr-panel, .qr-panel *, .footer__honest, .footer__honest *, .slop-score__card, .slop-score__list, .slop-score__list *, .slop-dock__lang, .slop-dock__lang select) {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+}
+
+html.is-contrast .slop-dock__lang select {
+  border: 2px solid #000 !important;
+}
+
+html.is-contrast .slop-score__card h2,
+html.is-contrast .slop-score__number {
+  text-shadow: none !important;
+  rotate: 0deg !important;
+}
+
+/* ==========================================================================
+   TASTEFUL MODE: ten seconds where the site is, briefly, good
+   ========================================================================== */
+
+html.is-tasteful {
+  scroll-behavior: auto;
+}
+
+html.is-tasteful *,
+html.is-tasteful *::before,
+html.is-tasteful *::after {
+  animation: none !important;
+  transition: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  rotate: 0deg !important;
+  transform: none !important;
+}
+
+html.is-tasteful body {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111827 !important;
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif !important;
+}
+
+html.is-tasteful body::before,
+html.is-tasteful body::after,
+html.is-tasteful .section.slop-zone::before,
+html.is-tasteful .section.slop-zone::after,
+html.is-tasteful .hazard,
+html.is-tasteful .ticker,
+html.is-tasteful .sell-bar,
+html.is-tasteful .side-ribbon,
+html.is-tasteful .slop-sticker,
+html.is-tasteful .slop-dock,
+html.is-tasteful .cookie-banner,
+html.is-tasteful .chat-widget,
+html.is-tasteful .ai-agent,
+html.is-tasteful .ai-bill,
+html.is-tasteful .cursor-buy,
+html.is-tasteful .mute-btn,
+html.is-tasteful #to-top,
+html.is-tasteful .scroll-banner,
+html.is-tasteful .preloader,
+html.is-tasteful .blob,
+html.is-tasteful .float-card,
+html.is-tasteful .stage-chip,
+html.is-tasteful .stage-ring,
+html.is-tasteful .stage-ask,
+html.is-tasteful .starburst,
+html.is-tasteful .blink-tag,
+html.is-tasteful .logo__beta,
+html.is-tasteful .hero-junk,
+html.is-tasteful .slop-maker,
+html.is-tasteful .chat-nudge,
+html.is-tasteful .site-toast,
+html.is-tasteful .toast-stack,
+html.is-tasteful .skip-link,
+html.is-tasteful .hero__visual,
+html.is-tasteful .nav__link::after,
+html.is-tasteful .link-quiet::after,
+html.is-tasteful .scribble::after,
+html.is-tasteful .scribble::before {
+  display: none !important;
+}
+
+html.is-tasteful .site-header {
+  position: sticky;
+  top: 0;
+  padding: 60px 32px 16px;
+  border-bottom: 1px solid #e5e7eb !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html.is-tasteful .logo {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-size: 1.05rem !important;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+}
+
+html.is-tasteful .logo__mark {
+  display: none !important;
+}
+
+html.is-tasteful .logo__os {
+  background: none !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  font-weight: 400;
+}
+
+html.is-tasteful .nav {
+  gap: 20px !important;
+}
+
+html.is-tasteful .nav__link {
+  color: #374151 !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+  text-decoration: none;
+}
+
+html.is-tasteful .nav__link:hover {
+  color: #111827 !important;
+  text-decoration: underline;
+}
+
+html.is-tasteful .link-quiet {
+  color: #6b7280 !important;
+  text-decoration: none !important;
+}
+
+html.is-tasteful .hero,
+html.is-tasteful .cta,
+html.is-tasteful .stats,
+html.is-tasteful .section,
+html.is-tasteful .slop-gen,
+html.is-tasteful .logo-strip,
+html.is-tasteful .slop-score,
+html.is-tasteful .footer,
+html.is-tasteful .slop-extra {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111827 !important;
+  border: 0 !important;
+  padding-top: 72px !important;
+  padding-bottom: 72px !important;
+}
+
+html.is-tasteful .hero {
+  padding-top: 96px !important;
+  padding-bottom: 80px !important;
+}
+
+html.is-tasteful .hero h1,
+html.is-tasteful .section-head h2,
+html.is-tasteful .faq h2,
+html.is-tasteful .cta h2,
+html.is-tasteful .slop-score__card h2,
+html.is-tasteful .slop-extra__inner h2 {
+  color: #111827 !important;
+  font-family: "Space Grotesk", Arial, sans-serif !important;
+  font-size: clamp(1.9rem, 4vw, 3rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.1 !important;
+  rotate: 0deg !important;
+}
+
+html.is-tasteful .hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem) !important;
+}
+
+html.is-tasteful .serif,
+html.is-tasteful em,
+html.is-tasteful .scribble {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .hl--grad {
+  background: none !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  font-weight: 600;
+}
+
+html.is-tasteful .hero__sub,
+html.is-tasteful .section-head p,
+html.is-tasteful .faq p,
+html.is-tasteful .cta p {
+  max-width: 62ch;
+  color: #4b5563 !important;
+  font-size: 1.02rem !important;
+  line-height: 1.65 !important;
+}
+
+html.is-tasteful mark {
+  background: none !important;
+  color: inherit !important;
+}
+
+html.is-tasteful .eyebrow {
+  display: inline-block;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: #6b7280 !important;
+  font-family: inherit !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+
+html.is-tasteful .badge {
+  padding: 3px 9px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #f9fafb !important;
+  color: #374151 !important;
+  font-family: inherit !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+}
+
+html.is-tasteful .btn,
+html.is-tasteful .btn--primary,
+html.is-tasteful .btn--ghost,
+html.is-tasteful .btn--dark,
+html.is-tasteful .btn--sm,
+html.is-tasteful .btn--lg,
+html.is-tasteful .text-btn,
+html.is-tasteful .billing__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px !important;
+  border: 1px solid #111827 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+  text-decoration: none;
+  transform: none !important;
+}
+
+html.is-tasteful .btn--primary,
+html.is-tasteful .btn--dark {
+  background: #111827 !important;
+  color: #ffffff !important;
+}
+
+html.is-tasteful .btn--primary *,
+html.is-tasteful .btn--dark * {
+  color: #ffffff !important;
+}
+
+html.is-tasteful .btn:hover {
+  opacity: 0.85;
+}
+
+html.is-tasteful .microcopy,
+html.is-tasteful .microcopy--light {
+  color: #9ca3af !important;
+  font-family: inherit !important;
+  font-size: 0.78rem !important;
+}
+
+html.is-tasteful .hero__proof,
+html.is-tasteful .avatars,
+html.is-tasteful .stars {
+  color: #374151 !important;
+}
+
+html.is-tasteful .hero-stage {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 20px !important;
+  background: #f9fafb !important;
+  background-image: none !important;
+}
+
+html.is-tasteful .mascot {
+  filter: none !important;
+}
+
+html.is-tasteful .feature-card,
+html.is-tasteful .testimonial,
+html.is-tasteful .price-card,
+html.is-tasteful .faq-item,
+html.is-tasteful .testimonial-form,
+html.is-tasteful .slop-gen__box,
+html.is-tasteful .slop-gen__card,
+html.is-tasteful .slop-gen__out,
+html.is-tasteful .slop-score__card,
+html.is-tasteful .faq__doodle,
+html.is-tasteful .ai-console,
+html.is-tasteful .slop-extra__card,
+html.is-tasteful .referral__draft,
+html.is-tasteful .qr-panel,
+html.is-tasteful .footer__honest,
+html.is-tasteful .billing,
+html.is-tasteful .cookie-banner {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111827 !important;
+  font-family: inherit !important;
+}
+
+html.is-tasteful .price-card--featured {
+  border-color: #111827 !important;
+}
+
+html.is-tasteful .price-card__ribbon,
+html.is-tasteful .testimonial__ribbon,
+html.is-tasteful .web-badge,
+html.is-tasteful .fast-tag,
+html.is-tasteful .feature-card__icon,
+html.is-tasteful .quote-mark {
+  display: none !important;
+}
+
+html.is-tasteful .price-card__name,
+html.is-tasteful .feature-card h3,
+html.is-tasteful .testimonial-form h3 {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .price__amount {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .price-list li,
+html.is-tasteful blockquote {
+  color: #374151 !important;
+  font-size: 0.92rem !important;
+}
+
+html.is-tasteful .pill-list span {
+  border: 1px solid #e5e7eb !important;
+  background: #f9fafb !important;
+  color: #374151 !important;
+  font-family: inherit !important;
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
+}
+
+html.is-tasteful .bento,
+html.is-tasteful .testimonial-grid {
+  gap: 20px !important;
+}
+
+html.is-tasteful .testimonial__stars,
+html.is-tasteful .verified {
+  color: #6b7280 !important;
+  font-family: inherit !important;
+  font-size: 0.76rem !important;
+}
+
+html.is-tasteful .faq-item summary {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .faq-item__body p {
+  color: #4b5563 !important;
+  font-family: inherit !important;
+}
+
+html.is-tasteful .cta__inner {
+  padding: 48px 28px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 20px !important;
+  background: #f9fafb !important;
+  background-image: none !important;
+}
+
+html.is-tasteful .stats__num {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .stats__label,
+html.is-tasteful .logo-strip p,
+html.is-tasteful .logo-item {
+  color: #6b7280 !important;
+  font-family: inherit !important;
+}
+
+html.is-tasteful .logo-track {
+  transform: none !important;
+}
+
+html.is-tasteful .logo-group[aria-hidden="true"] {
+  display: none !important;
+}
+
+html.is-tasteful .logo-marquee {
+  overflow: visible !important;
+}
+
+html.is-tasteful .signup input,
+html.is-tasteful .signup__extra-field input,
+html.is-tasteful .slop-gen__box textarea {
+  border: 1px solid #d1d5db !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-family: inherit !important;
+}
+
+html.is-tasteful .slop-score__list {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  background: #f9fafb !important;
+}
+
+html.is-tasteful .slop-score__number {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .slop-score__grade,
+html.is-tasteful .slop-score__fine {
+  color: #6b7280 !important;
+  font-family: inherit !important;
+}
+
+html.is-tasteful .footer {
+  border-top: 1px solid #e5e7eb !important;
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html.is-tasteful .footer * {
+  color: #374151 !important;
+}
+
+html.is-tasteful .footer h3 {
+  color: #111827 !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+}
+
+html.is-tasteful .footer__bottom {
+  border-top: 1px solid #e5e7eb !important;
+}
+
+html.is-tasteful .webring {
+  display: none !important;
+}
+
+html.is-tasteful .qr-panel img {
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+}
+
+html.is-tasteful .tasteful-badge {
+  display: block !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #111827 !important;
+  color: #ffffff !important;
+  font-family: "Space Grotesk", Arial, sans-serif !important;
+}
+
+/* ---------- Overdrive 4 on small screens ---------- */
+
+@media (max-width: 720px) {
+  .ai-bill {
+    top: auto;
+    right: 6px;
+    bottom: 84px;
+    width: 132px;
+    font-size: 0.58rem;
+    box-shadow: 2px 3px 0 var(--pink);
+  }
+
+  .ai-agent {
+    display: none;
+  }
+
+  .slop-score__card {
+    padding: 18px 14px;
+    box-shadow: 5px 5px 0 var(--pink), 8px 8px 0 var(--ink);
+  }
+
+  .slop-score__list {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-panel {
+    padding: 12px;
+  }
+
+  .slop-dock__lang {
+    max-width: 132px;
+  }
+
+  .slop-dock__lang span {
+    display: none;
+  }
+
+  .tasteful-badge {
+    padding: 6px 12px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-bill,
+  .ai-agent__pointer {
+    animation: none !important;
+  }
+}

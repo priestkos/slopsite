@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SlopOS Roadmap &amp; Changelog — now with 500% more slop</title>
+  <meta name="description" content="The official SlopOS roadmap. Every release removes slop and adds more slop than the last one.">
+  <link rel="icon" type="image/svg+xml" href="/assets/slopos-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Comic+Neue:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #ffe9f7;
+      background-image:
+        radial-gradient(rgba(255, 46, 166, 0.18) 1.6px, transparent 1.6px),
+        radial-gradient(rgba(45, 212, 232, 0.2) 1.6px, transparent 1.6px);
+      background-size: 26px 26px, 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: #160b2e;
+      font-family: "Space Grotesk", "Trebuchet MS", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: #6d28d9; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 22px;
+      border-bottom: 3px solid #160b2e;
+      background: linear-gradient(90deg, #fff, #fff7e8, #fff);
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #160b2e;
+      font-family: "Bungee", Impact, sans-serif;
+      font-size: 1.3rem;
+      text-decoration: none;
+      rotate: -1.5deg;
+    }
+    .logo b { color: #6d28d9; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border: 3px solid #160b2e;
+      border-radius: 999px;
+      background: #c6ff00;
+      color: #160b2e;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 0 #160b2e;
+    }
+    .btn--pink { background: #ff2ea6; color: #fff; }
+    .btn:hover { background: #ffe14d; color: #160b2e; }
+    main {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      padding: 34px 18px 70px;
+    }
+    .hero { text-align: center; margin-bottom: 26px; }
+    .kicker {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 2px solid #160b2e;
+      border-radius: 999px;
+      background: #c6ff00;
+      font-family: "Comic Neue", cursive;
+      font-size: 0.78rem;
+      font-weight: 700;
+      rotate: -2deg;
+    }
+    h1 {
+      margin: 14px 0 8px;
+      font-family: "Bungee Shade", "Bungee", Impact, sans-serif;
+      font-size: clamp(1.9rem, 7vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: 0;
+      color: #6d28d9;
+      text-shadow: 3px 3px 0 #ffe14d, 6px 6px 0 #ff2ea6, 9px 9px 0 #2dd4e8;
+    }
+    .hero p { max-width: 60ch; margin: 0 auto 10px; color: #3b2a5c; }
+    .promise {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 14px;
+      border: 3px dashed #160b2e;
+      border-radius: 14px;
+      background: #fff;
+      font-family: "Comic Neue", cursive;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .release {
+      position: relative;
+      margin: 0 0 22px;
+      padding: 18px 20px 16px;
+      border: 4px solid #160b2e;
+      border-radius: 22px 6px 22px 6px;
+      background: #fff;
+      box-shadow: 8px 8px 0 #160b2e;
+    }
+    .release:nth-child(odd) { rotate: 0.5deg; box-shadow: 8px 8px 0 #ff2ea6; }
+    .release:nth-child(even) { rotate: -0.5deg; box-shadow: 8px 8px 0 #2dd4e8; }
+    .release__ver {
+      display: inline-block;
+      padding: 2px 9px;
+      border: 2px solid #160b2e;
+      border-radius: 8px 2px 8px 2px;
+      background: #ffe14d;
+      font-family: "Bungee", Impact, sans-serif;
+      font-size: 0.82rem;
+    }
+    .release__date {
+      margin-left: 8px;
+      font-family: "Comic Neue", cursive;
+      font-size: 0.76rem;
+      color: #4a3968;
+    }
+    .release h2 {
+      margin: 10px 0 8px;
+      font-family: "Bungee", Impact, sans-serif;
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    .removed {
+      margin: 0 0 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #e6ffe6;
+      border: 2px solid #160b2e;
+      font-family: "Comic Neue", cursive;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    .release h3 {
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6d28d9;
+    }
+    .release ul { margin: 0; padding-left: 20px; font-size: 0.9rem; }
+    .release li { margin: 3px 0; }
+    .release li b { font-family: "Comic Neue", cursive; }
+    .foot {
+      margin-top: 28px;
+      text-align: center;
+      font-family: "Comic Neue", cursive;
+      font-size: 0.82rem;
+      color: #4a3968;
+    }
+    .foot .btn { margin: 12px 6px 0; font-family: "Space Grotesk", sans-serif; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">⚡ Slop<b>OS</b></a>
+    <a class="btn btn--pink" href="/">← Back to the slop</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="kicker">🗺️ ROADMAP &amp; CHANGELOG</span>
+      <h1>We are removing all the slop.</h1>
+      <p>Every release fixes the slop problem. Every release also adds more slop than the last release. Both facts are true. The AI checked.</p>
+      <span class="promise">Our promise: 0% slop in the next version (the next version is always next).</span>
+    </div>
+
+    <div id="releases"></div>
+
+    <p class="foot">
+      Still reading? Wow. You are our favourite visionary.<br>
+      SlopOS is a parody. No real data, no real emails, no real product.
+      <br><a class="btn" href="/">Go home to the slop</a> <a class="btn btn--pink" href="/roadmap-old">Try the old roadmap (it is a 404)</a>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var releases = [
+        {
+          ver: "v4.2.0", date: "Released yesterday-ish", title: "Removed one (1) piece of slop. Added nine (9) new pieces.",
+          removed: "Removed: 1 simple pricing table. Too simple. Rude, even.",
+          added: [
+            "<b>AI Agent cursor</b> that clicks things for you and says it is supervised.",
+            "<b>Tasteful Mode</b>: type a secret word and the site is good for 10 seconds.",
+            "<b>Slop Score</b> with a 1,000-point scale and a downloadable trophy picture.",
+            "<b>Live AI compute bill</b> that goes up while you read this (you are at $3.71).",
+            "<b>Bad translation menu</b> in 5 languages and 1 dialect of AI English.",
+            "<b>QR code</b> so you can inflict SlopOS on a friend in person.",
+            "<b>Roadmap page</b> (the one you are reading. Hello!)",
+            "<b>Honest footer</b> that admits everything. It is the only honest section.",
+            "<b>Real reduce-motion switch</b> that actually turns motion off. We are as shocked as you are.",
+          ],
+        },
+        {
+          ver: "v4.0.0", date: "Released last quarter, probably", title: "Removed two (2) pieces of slop. Added eight (8) new pieces.",
+          removed: "Removed: 2 buttons that did nothing. We replaced them with 8 buttons that do nothing louder.",
+          added: [
+            "<b>Calm Mode</b> that hides the popups. Legally, we had to.",
+            "<b>High Contrast mode</b> that is readable. The investors asked for a refund.",
+            "<b>Enterprise mode</b> with a fake SOC 2 badge and a chatbot called Greg.",
+            "<b>More slop button</b> with 5 levels. Level 5 is a cry for help.",
+            "<b>Slop Generator</b> that writes your elevator pitch. It is also your worst pitch.",
+            "<b>Kyle Roast Mode</b> for founders who need honest feedback and a small cry.",
+            "<b>Endless signup form</b> that always needs one more thing.",
+            "<b>Terms of Vibes</b> with 64 sections and one shy Accept button.",
+          ],
+        },
+        {
+          ver: "v3.0.0", date: "Released in January (the month is always January)", title: "Removed three (3) pieces of slop. Added seven (7) new pieces.",
+          removed: "Removed: 3 loading spinners. We added one bigger loading spinner that loads a second loading spinner.",
+          added: [
+            "<b>Synergy Wheel</b> that is rigged, proudly.",
+            "<b>Kyle from Sales</b> chat bot that types, then types more.",
+            "<b>Wait! popup</b> on top of the other popup.",
+            "<b>Are you still there? popup</b> that scrolls you back to the top.",
+            "<b>300 cookie switches</b> that cannot be turned off.",
+            "<b>Fake sold-out testimonials</b> with forced 5 stars.",
+            "<b>Webring</b> from 1998. Nobody knows how it got here.",
+          ],
+        },
+        {
+          ver: "v2.0.0", date: "Released when the vibes were high", title: "Removed four (4) pieces of slop. Added six (6) new pieces.",
+          removed: "Removed: 4 colours. Replaced with 14 colours, half of them lime.",
+          added: [
+            "<b>Rainbow buttons</b> that blink with confidence.",
+            "<b>3 fonts</b> that argue about who is in charge.",
+            "<b>Hazard stripe</b> that says you must not scroll past it. You scrolled.",
+            "<b>Fake countdown</b> that resets forever.",
+            "<b>Side ribbons</b> that yell about a hot deal.",
+            "<b>Visitor counter</b> that is mostly a random number generator.",
+          ],
+        },
+        {
+          ver: "v1.0.0", date: "Released with 0 ideas and 1 slogan", title: "Removed five (5) pieces of slop. Added five (5) new pieces.",
+          removed: "Removed: 5 pieces of slop. Then we put them back as a feature.",
+          added: [
+            "<b>Landing page</b> with 10x synergy.",
+            "<b>Pricing table</b> with 3 plans and 0 prices that make sense.",
+            "<b>Wall of Love</b> with testimonials we wrote ourselves.",
+            "<b>FAQ</b> with answers from a 2011 blog post.",
+            "<b>Newsletter</b> that sends 14 emails a day. From Kyle.",
+          ],
+        },
+        {
+          ver: "v0.2.0", date: "Released in a garage (it was a living room)", title: "Removed one (1) piece of slop. Added two (2) new pieces.",
+          removed: "Removed: 1 thing we cannot remember. It was probably important.",
+          added: [
+            "<b>A purple gradient</b> because the AI said purple means trust.",
+            "<b>A mascot</b> we found in the AI's imagination. It has too many sparkles.",
+          ],
+        },
+        {
+          ver: "v0.1.0", date: "Released at 3 AM", title: "Removed zero (0) pieces of slop. Added one (1) thing.",
+          removed: "Removed: nothing. This is the first version. Be gentle.",
+          added: [
+            "<b>A single HTML file</b> with the word “synergy” in it.",
+          ],
+        },
+      ];
+
+      var root = document.getElementById("releases");
+      releases.forEach(function (rel) {
+        var article = document.createElement("article");
+        article.className = "release";
+        var ver = document.createElement("span");
+        ver.className = "release__ver";
+        ver.textContent = rel.ver;
+        var date = document.createElement("span");
+        date.className = "release__date";
+        date.textContent = rel.date;
+        var h2 = document.createElement("h2");
+        h2.textContent = rel.title;
+        var removed = document.createElement("p");
+        removed.className = "removed";
+        removed.textContent = rel.removed;
+        var h3 = document.createElement("h3");
+        h3.textContent = "Added (the slop):";
+        var ul = document.createElement("ul");
+        rel.added.forEach(function (item) {
+          var li = document.createElement("li");
+          li.innerHTML = item;
+          ul.appendChild(li);
+        });
+        article.append(ver, date, h2, removed, h3, ul);
+        root.appendChild(article);
+      });
+    })();
+  </script>
+</body>
+</html>
