@@ -1,0 +1,77 @@
+name: Sync SlopOS site files
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, 'Sync SlopOS')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download live site files
+        run: |
+          set -euo pipefail
+          base="https://slopos-5jaa6p.freebuff.site"
+          mkdir -p public/assets
+          curl -fsS "$base/" -o public/index.html
+          curl -fsS "$base/styles.css" -o public/styles.css
+          curl -fsS "$base/script.js" -o public/script.js
+          curl -fsS "$base/roadmap" -o public/roadmap.html
+          curl -fsS "$base/404" -o public/404.html
+          for f in slopos-icon.svg og-card.jpg slop-mascot.webp slopos-qr.svg; do
+            curl -fsS "$base/assets/$f" -o "public/assets/$f"
+          done
+          git rm -f --ignore-unmatch public/assets/slop-mascot.png
+      - name: Restore worker and site manifest
+        run: |
+          set -euo pipefail
+          cat > worker.js <<'EOF'
+          const NOT_FOUND_PAGE = "/404";
+
+          export default {
+            async fetch(request, env) {
+              const response = await env.ASSETS.fetch(request);
+              const url = new URL(request.url);
+              const accept = request.headers.get("Accept") || "";
+              const looksLikePage =
+                request.method === "GET" && accept.includes("text/html") && !/\.[a-z0-9]+$/i.test(url.pathname);
+
+              if (response.status === 404 && looksLikePage) {
+                const page = await env.ASSETS.fetch(
+                  new Request(new URL(NOT_FOUND_PAGE, url).toString(), { headers: { Accept: "text/html" } })
+                );
+                if (page.ok) {
+                  return new Response(page.body, {
+                    status: 404,
+                    headers: { "Content-Type": "text/html; charset=utf-8" },
+                  });
+                }
+              }
+
+              return response;
+            },
+          };
+          EOF
+          cat > freebuff-site.json <<'EOF'
+          {
+            "entrypoint": "worker.js",
+            "compatibilityDate": "2026-12-26",
+            "modules": [{ "name": "worker.js", "type": "esm", "path": "worker.js" }],
+            "assetsDirectory": "public",
+            "spa": false
+          }
+          EOF
+      - name: Remove this workflow
+        run: rm -f .github/workflows/sync-slopsite.yml
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update site to Overdrive 4" -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
